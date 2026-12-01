@@ -108,6 +108,14 @@
         <button onclick="toggleDecimals()" id="btn-decimals" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-amber-400 border border-slate-700 hover:bg-slate-700 transition">
           ,00 Activo
         </button>
+
+        <!-- Botón Actualizar CSV -->
+        <button onclick="manualSync()" id="btn-sync"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
+          title="Forzar lectura del CSV de Google Sheets">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span id="sync-status">Actualizar</span>
+        </button>
       </div>
     </div>
   </header>
@@ -1424,10 +1432,18 @@
         .join('');
     }
 
-    async function syncFromGoogleSheet() {
+    async function manualSync() {
+      const label = document.getElementById('sync-status');
+      if (label) label.innerText = 'Actualizando...';
+      await syncFromGoogleSheet(true);
+      updateAll();
+    }
+
+    async function syncFromGoogleSheet(isManual = false) {
+      const label = document.getElementById('sync-status');
       try {
         const separator = SHEET_CSV_URL.includes('?') ? '&' : '?';
-        const url = `${SHEET_CSV_URL}${separator}_cb=${Date.now()}`;
+        const url = `${SHEET_CSV_URL}${separator}_cb=${Date.now()}&r=${Math.random().toString(36).slice(2)}`;
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const csvText = await res.text();
@@ -1435,11 +1451,22 @@
           .split(/\r?\n/)
           .map((l) => l.trim())
           .filter(Boolean);
-        if (lines.length < 2) return;
 
-        const headers = parseCSVLine(lines[0]);
+        console.log('Encabezados CSV detectados:', parseCSVLine(lines[0] || ''));
+        console.log('Total de filas CSV:', lines.length);
+
+        if (lines.length < 2) {
+          if (label) label.innerText = 'CSV vacío';
+          return;
+        }
+
+        const headers = parseCSVLine(lines[0]).map((h) => h.replace(/^\uFEFF/, '').trim());
         const idx = (name) => headers.indexOf(name);
-        if (idx('date') === -1) return;
+        if (idx('date') === -1) {
+          console.warn('No se encontró la columna "date" en el CSV. Columnas:', headers);
+          if (label) label.innerText = 'Sin col. date';
+          return;
+        }
 
         const parsedDates = [];
         for (let r = 1; r < lines.length; r++) {
@@ -1500,9 +1527,13 @@
             state.selectedDate = DATES_LIST[DATES_LIST.length - 1];
           }
           syncDateSelect();
+          if (label) label.innerText = `${parsedDates.length} días OK`;
+        } else if (label) {
+          label.innerText = '0 fechas';
         }
       } catch (err) {
-        console.warn('No se pudo sincronizar con Google Sheets; se mantienen datos locales:', err);
+        console.error('Error al sincronizar CSV:', err);
+        if (label) label.innerText = isManual ? 'Error CSV' : 'Actualizar';
       }
     }
 
