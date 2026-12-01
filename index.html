@@ -44,7 +44,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">SHERATON PILAR · ACTIVIDAD DIARIA & OUTLETS</h1>
             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              Opera PMS Auditado
+              Opera PMS Auditado · Sync Sheets
             </span>
           </div>
           <p class="text-xs text-slate-400">
@@ -162,10 +162,10 @@
       <div class="bg-white rounded-xl p-5 card-shadow border border-slate-200/60 lg:col-span-7 flex flex-col justify-between">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
-            <h3 class="text-base font-bold text-slate-800" id="left-chart-title">Facturación Diaria (11/11 al 18/11/2026)</h3>
+            <h3 class="text-base font-bold text-slate-800" id="left-chart-title">Facturación Diaria</h3>
             <p class="text-xs text-slate-400">Hacé clic en cualquier barra para ver la actividad de ese día</p>
           </div>
-          <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 tabular-nums" id="trend-sum-badge">Suma 8 días</span>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 tabular-nums" id="trend-sum-badge">Suma días</span>
         </div>
         <div class="relative h-64">
           <canvas id="trendChart"></canvas>
@@ -190,7 +190,7 @@
       <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 class="text-base font-bold text-slate-800">Detalle de Facturación por Concepto</h3>
-          <p class="text-xs text-slate-400">Valores conciliados por Día, Acumulado 8 Días, Mes (MTD) y Año (YTD).</p>
+          <p class="text-xs text-slate-400">Valores conciliados por Día, Acumulado, Mes (MTD) y Año (YTD).</p>
         </div>
         <div class="relative w-full sm:w-64">
           <input type="text" id="searchInput" oninput="renderTable()" placeholder="Buscar restaurante, desayuno, salón..."
@@ -205,7 +205,7 @@
             <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
               <th class="py-3.5 px-4 font-semibold">Sector / Concepto</th>
               <th class="py-3.5 px-4 font-semibold text-right" id="th-day">Día Selecc.</th>
-              <th class="py-3.5 px-4 font-semibold text-right">Cons. 8 Días</th>
+              <th class="py-3.5 px-4 font-semibold text-right" id="th-cons">Acum. Días</th>
               <th class="py-3.5 px-4 font-semibold text-right">Mes (MTD)</th>
               <th class="py-3.5 px-4 font-semibold text-right">Año (YTD)</th>
               <th class="py-3.5 px-4 font-semibold text-right">% Part.</th>
@@ -224,6 +224,9 @@
     // 1. CONFIGURACIÓN Y FORMATEADORES ARGENTINA (. miles / , decimales)
     // =========================================================================
     const EXCHANGE_RATE = 1500;
+    const SHEET_CSV_URL =
+      'https://docs.google.com/spreadsheets/d/e/2PACX-1vS5yibnl7tE77MggL49xBwOydo48AhZiIgSQu9LIfhaIOcCMe9CMLzx590F9bVxAgNs55n0vecIuHjW/pub?output=csv';
+
     const DATES_LIST = [
       '2026-11-11', '2026-11-12', '2026-11-13', '2026-11-14',
       '2026-11-15', '2026-11-16', '2026-11-17', '2026-11-18'
@@ -436,7 +439,6 @@
     // 3. MATRIZ DE INGRESOS DEPURADA
     // =========================================================================
     const revenueLines = [
-      // HABITACIONES
       {
         sector: 'ROOMS', category: 'Alojamiento Puro', serviceKey: 'ROOMS',
         name: 'Habitaciones Transients (Individuales / Corporativos)',
@@ -461,8 +463,6 @@
         days: { '2026-11-11': 4738021.37, '2026-11-12': 5719896.83, '2026-11-13': 5462441.58, '2026-11-14': 9424667.85, '2026-11-15': 3844340.76, '2026-11-16': 6852890.50, '2026-11-17': 7303784.54, '2026-11-18': 3844340.76 },
         mtd: 84950830.06, ytd: 962760220.41, kpi: 'Incluye Desayunos Paquete'
       },
-
-      // RESTAURANTES & BANQUETES
       {
         sector: 'AB', category: 'Las Vasijas', serviceKey: 'VASIJAS',
         name: 'Las Vasijas — Alimentos (Desayuno Directo, Almuerzo y Cena)',
@@ -529,8 +529,6 @@
         days: { '2026-11-11': 6133279.50, '2026-11-12': 6343875.00, '2026-11-13': 5192500.00, '2026-11-14': 3769320.00, '2026-11-15': 3769320.00, '2026-11-16': 3330000.00, '2026-11-17': 1996610.07, '2026-11-18': 1996610.07 },
         mtd: 110308708.22, ytd: 1748419639.84, kpi: 'Salones + Equipamiento AV'
       },
-
-      // SPA, HEALTH CLUB & OTROS
       {
         sector: 'SPA', category: 'Health Club & Spa', serviceKey: 'SPA',
         name: 'Health Club — Paquetes Spa / Alojamiento',
@@ -574,7 +572,7 @@
       }
       if (mode === 'cons8') {
         const sum = {
-          label: 'Consolidado 8 Días (11/11 al 18/11/2026)',
+          label: `Consolidado ${DATES_LIST.length} Días`,
           roomsPhysical: 0, roomsOoo: 0, roomsAvail: 0, roomsOcc: 0, roomsPaid: 0,
           transients: 0, groups: 0, crews: 0, comp: 0, guests: 0,
           roomTypes: { classic: 0, executive: 0, suites: 0 },
@@ -590,6 +588,7 @@
         };
         DATES_LIST.forEach(dt => {
           const o = dailyOps[dt];
+          if (!o) return;
           sum.roomsPhysical += o.roomsPhysical;
           sum.roomsOoo += o.roomsOoo;
           sum.roomsAvail += o.roomsAvail;
@@ -623,8 +622,8 @@
     }
 
     function buildComputedOps(raw, modeOverride = state.mode, dateOverride = state.selectedDate) {
-      const occPhysicalPct = (raw.roomsOcc / raw.roomsPhysical) * 100;
-      const occNetPct = (raw.roomsOcc / raw.roomsAvail) * 100;
+      const occPhysicalPct = (raw.roomsOcc / (raw.roomsPhysical || 1)) * 100;
+      const occNetPct = (raw.roomsOcc / (raw.roomsAvail || 1)) * 100;
 
       const pureRoomRev = getItemValue(revenueLines[0], modeOverride, dateOverride) +
                           getItemValue(revenueLines[1], modeOverride, dateOverride) +
@@ -639,7 +638,7 @@
       const totalABRev = outletsRev + banquetsRev;
       const totalSpaRev = revenueLines.filter(i => i.sector === 'SPA')
                                       .reduce((a, b) => a + getItemValue(b, modeOverride, dateOverride), 0);
-      const totalHotelRev = totalRoomRev + totalABRev + totalSpaRev;
+      const totalHotelRev = (totalRoomRev + totalABRev + totalSpaRev) || 1;
 
       const adrPure = raw.roomsPaid > 0 ? pureRoomRev / raw.roomsPaid : 0;
       const arrTotal = raw.roomsPaid > 0 ? totalRoomRev / raw.roomsPaid : 0;
@@ -759,7 +758,7 @@
     }
 
     // =========================================================================
-    // 6. RENDERIZADO DE INDICADORES PRINCIPALES (ARRIBA DE TODO)
+    // 6. RENDERIZADO DE INDICADORES PRINCIPALES
     // =========================================================================
     function renderHeroSummary() {
       const ops = getConsolidatedOps();
@@ -774,7 +773,6 @@
       document.getElementById('active-filter-badge').innerText = `Viendo: ${sectorNames[state.sector]}`;
 
       document.getElementById('hero-kpi-grid').innerHTML = `
-        <!-- 1. HABITACIONES -->
         <div class="bg-white rounded-xl p-5 card-shadow border-t-4 border-blue-600 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
@@ -796,7 +794,6 @@
           </div>
         </div>
 
-        <!-- 2. RESTAURANTES (OUTLETS) -->
         <div class="bg-white rounded-xl p-5 card-shadow border-t-4 border-amber-500 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
@@ -819,7 +816,6 @@
           </div>
         </div>
 
-        <!-- 3. BANQUETES -->
         <div class="bg-white rounded-xl p-5 card-shadow border-t-4 border-indigo-600 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
@@ -842,7 +838,6 @@
           </div>
         </div>
 
-        <!-- 4. FACTURACIÓN TOTAL HOTEL -->
         <div class="bg-slate-900 text-white rounded-xl p-5 card-shadow border-t-4 border-emerald-400 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
@@ -876,8 +871,6 @@
       const cd = ops.coversDetail;
       const vs = ops.vasijasShiftsRev;
 
-      // Facturación por cada restaurante/servicio
-      const vasTot = getItemValue(revenueLines[4]) + getItemValue(revenueLines[5]);
       const gioFood = getItemValue(revenueLines[6]);
       const gioBev  = getItemValue(revenueLines[7]);
       const gioTot  = gioFood + gioBev;
@@ -988,9 +981,6 @@
           </div>
         `;
       } else {
-        // =====================================================================
-        // MONITOR INTERACTIVO DE SERVICIOS Y TURNOS (DESAYUNO, ALMUERZO, CENAS, EVENTOS)
-        // =====================================================================
         const serviceTabs = [
           { id: 'DESAYUNO',     label: 'Vasijas · Desayuno', icon: 'coffee' },
           { id: 'ALMUERZO',     label: 'Vasijas · Almuerzo', icon: 'sun' },
@@ -1001,7 +991,6 @@
           { id: 'BANQUETES',    label: 'Banquetes & Eventos',icon: 'party-popper' }
         ];
 
-        // Configuración dinámica de las 4 tarjetas según el servicio elegido
         let monitorTitle = '';
         let monitorBadge = '';
         let monitorTheme = 'from-amber-50 to-orange-50/60 border-amber-200';
@@ -1091,7 +1080,6 @@
 
         spotlight.innerHTML = `
           <div class="space-y-5">
-            <!-- BOTONERA DE FILTRO RÁPIDO POR TURNO / RESTAURANTE / EVENTOS -->
             <div>
               <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
                 <i data-lucide="filter" class="w-3.5 h-3.5 text-amber-500"></i>
@@ -1108,7 +1096,6 @@
               </div>
             </div>
 
-            <!-- MONITOR DINÁMICO DEL SERVICIO SELECCIONADO -->
             <div class="p-4 rounded-xl bg-gradient-to-r ${monitorTheme} border">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -1137,7 +1124,6 @@
               </div>
             </div>
 
-            <!-- RESUMEN COMPARATIVO DE TODOS LOS RESTAURANTES -->
             <div>
               <h4 class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2.5 flex items-center justify-between">
                 <span>Resumen General por Restaurante & Banquetes (${ops.label})</span>
@@ -1196,14 +1182,14 @@
     function renderCharts() {
       const filtered = getFilteredItems();
       const rate = state.currency === 'ARS' ? 1 : EXCHANGE_RATE;
-      const dayLabels = DATES_LIST.map(d => dailyOps[d].short);
+      const dayLabels = DATES_LIST.map(d => dailyOps[d] ? dailyOps[d].short : d);
 
       const dayValuesARS = DATES_LIST.map(d =>
         filtered.reduce((acc, item) => acc + (item.days[d] || 0), 0)
       );
 
-      const sum8DaysARS = dayValuesARS.reduce((a, b) => a + b, 0);
-      document.getElementById('trend-sum-badge').innerText = `Cons. 8 Días: ${formatMoney(sum8DaysARS)}`;
+      const sumDaysARS = dayValuesARS.reduce((a, b) => a + b, 0);
+      document.getElementById('trend-sum-badge').innerText = `Cons. ${DATES_LIST.length} Días: ${formatMoney(sumDaysARS)}`;
 
       const barColors = DATES_LIST.map(d =>
         (state.mode === 'day' && d === state.selectedDate) ? '#f59e0b' : '#0f172a'
@@ -1330,10 +1316,13 @@
         item.name.toLowerCase().includes(search) || item.category.toLowerCase().includes(search)
       );
 
-      document.getElementById('th-day').innerText = dailyOps[state.selectedDate].short;
+      document.getElementById('th-day').innerText = dailyOps[state.selectedDate]
+        ? dailyOps[state.selectedDate].short
+        : state.selectedDate;
+      document.getElementById('th-cons').innerText = `Cons. ${DATES_LIST.length} Días`;
       const sectorTotalActive = filteredBySector.reduce((acc, i) => acc + getItemValue(i), 0) || 1;
 
-      let sumDay = 0, sumCons8 = 0, sumMtd = 0, sumYtd = 0, sumActive = 0;
+      let sumDay = 0, sumCons = 0, sumMtd = 0, sumYtd = 0, sumActive = 0;
 
       const badgeStyle = {
         ROOMS: 'bg-blue-50 text-blue-700 border-blue-200',
@@ -1343,12 +1332,12 @@
 
       document.getElementById('tableBody').innerHTML = rows.map(item => {
         const vDay = getItemValue(item, 'day', state.selectedDate);
-        const vCons8 = getItemValue(item, 'cons8');
+        const vCons = getItemValue(item, 'cons8');
         const vMtd = item.mtd;
         const vYtd = item.ytd;
         const vActive = getItemValue(item);
 
-        sumDay += vDay; sumCons8 += vCons8; sumMtd += vMtd; sumYtd += vYtd; sumActive += vActive;
+        sumDay += vDay; sumCons += vCons; sumMtd += vMtd; sumYtd += vYtd; sumActive += vActive;
         const sharePct = (vActive / sectorTotalActive) * 100;
 
         return `
@@ -1358,7 +1347,7 @@
               <span class="inline-block mt-0.5 text-[10px] font-semibold px-2 py-0.5 rounded border ${badgeStyle[item.sector]}">${item.category}</span>
             </td>
             <td class="py-3 px-4 text-right ${state.mode === 'day' ? 'font-bold text-slate-900 bg-amber-50/50' : 'text-slate-600'}">${formatMoney(vDay)}</td>
-            <td class="py-3 px-4 text-right ${state.mode === 'cons8' ? 'font-bold text-slate-900 bg-amber-50/50' : 'text-slate-600'}">${formatMoney(vCons8)}</td>
+            <td class="py-3 px-4 text-right ${state.mode === 'cons8' ? 'font-bold text-slate-900 bg-amber-50/50' : 'text-slate-600'}">${formatMoney(vCons)}</td>
             <td class="py-3 px-4 text-right ${state.mode === 'mtd' ? 'font-bold text-slate-900 bg-amber-50/50' : 'text-slate-600'}">${formatMoney(vMtd)}</td>
             <td class="py-3 px-4 text-right ${state.mode === 'ytd' ? 'font-bold text-slate-900 bg-amber-50/50' : 'text-slate-600'}">${formatMoney(vYtd)}</td>
             <td class="py-3 px-4 text-right">
@@ -1379,13 +1368,142 @@
         <tr>
           <td class="py-3.5 px-4">TOTAL (${rows.length} conceptos)</td>
           <td class="py-3.5 px-4 text-right">${formatMoney(sumDay)}</td>
-          <td class="py-3.5 px-4 text-right">${formatMoney(sumCons8)}</td>
+          <td class="py-3.5 px-4 text-right">${formatMoney(sumCons)}</td>
           <td class="py-3.5 px-4 text-right">${formatMoney(sumMtd)}</td>
           <td class="py-3.5 px-4 text-right">${formatMoney(sumYtd)}</td>
           <td class="py-3.5 px-4 text-right text-amber-400">${formatPct(footerShare)}</td>
           <td class="py-3.5 px-4 text-center text-xs text-slate-300">TC: $1.500,00</td>
         </tr>
       `;
+    }
+
+    // =========================================================================
+    // 10. SINCRONIZACIÓN AUTOMÁTICA DESDE GOOGLE SHEETS (CSV)
+    // =========================================================================
+    function parseCSVLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function toNum(val) {
+      if (val === undefined || val === null || val === '') return 0;
+      const cleaned = String(val).replace(/\s+/g, '').replace(',', '.');
+      const n = parseFloat(cleaned);
+      return Number.isNaN(n) ? 0 : n;
+    }
+
+    function syncDateSelect() {
+      const select = document.getElementById('dateSelect');
+      if (!select) return;
+      const ordered = [...DATES_LIST].reverse();
+      select.innerHTML = ordered
+        .map((d) => {
+          const lbl = dailyOps[d] ? dailyOps[d].label : d;
+          const sel = d === state.selectedDate ? ' selected' : '';
+          return `<option value="${d}"${sel} class="bg-slate-900 text-white">${lbl}</option>`;
+        })
+        .join('');
+    }
+
+    async function syncFromGoogleSheet() {
+      try {
+        const separator = SHEET_CSV_URL.includes('?') ? '&' : '?';
+        const url = `${SHEET_CSV_URL}${separator}_cb=${Date.now()}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const csvText = await res.text();
+        const lines = csvText
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        if (lines.length < 2) return;
+
+        const headers = parseCSVLine(lines[0]);
+        const idx = (name) => headers.indexOf(name);
+        if (idx('date') === -1) return;
+
+        const parsedDates = [];
+        for (let r = 1; r < lines.length; r++) {
+          const cols = parseCSVLine(lines[r]);
+          const dateStr = cols[idx('date')];
+          if (!dateStr) continue;
+
+          parsedDates.push(dateStr);
+          dailyOps[dateStr] = {
+            label: cols[idx('label')] || dateStr,
+            short: cols[idx('short')] || dateStr.slice(5),
+            roomsPhysical: toNum(cols[idx('roomsPhysical')]) || 140,
+            roomsOoo: toNum(cols[idx('roomsOoo')]),
+            roomsAvail: toNum(cols[idx('roomsAvail')]),
+            roomsOcc: toNum(cols[idx('roomsOcc')]),
+            roomsPaid: toNum(cols[idx('roomsPaid')]),
+            transients: toNum(cols[idx('transients')]),
+            groups: toNum(cols[idx('groups')]),
+            crews: toNum(cols[idx('crews')]),
+            comp: toNum(cols[idx('comp')]),
+            guests: toNum(cols[idx('guests')]),
+            roomTypes: {
+              classic: toNum(cols[idx('roomClassic')]),
+              executive: toNum(cols[idx('roomExecutive')]),
+              suites: toNum(cols[idx('roomSuites')])
+            },
+            coversDetail: {
+              vasijasDesayuno: toNum(cols[idx('vasijasDesayuno')]),
+              vasijasAlmuerzo: toNum(cols[idx('vasijasAlmuerzo')]),
+              vasijasCena: toNum(cols[idx('vasijasCena')]),
+              giovanniCena: toNum(cols[idx('giovanniCena')]),
+              lobbyBar: toNum(cols[idx('lobbyBar')]),
+              roomService: toNum(cols[idx('roomService')]),
+              banquetes: toNum(cols[idx('banquetes')])
+            },
+            vasijasShiftsRev: {
+              desayunoDirecto: toNum(cols[idx('desayunoDirecto')]),
+              desayunoPaquete: toNum(cols[idx('desayunoPaquete')]),
+              almuerzoFood: toNum(cols[idx('almuerzoFood')]),
+              almuerzoBev: toNum(cols[idx('almuerzoBev')]),
+              cenaFood: toNum(cols[idx('cenaFood')]),
+              cenaBev: toNum(cols[idx('cenaBev')])
+            }
+          };
+
+          revenueLines.forEach((line, i) => {
+            const colPos = idx(`rev_${i}`);
+            if (colPos !== -1) {
+              line.days[dateStr] = toNum(cols[colPos]);
+            }
+          });
+        }
+
+        if (parsedDates.length > 0) {
+          DATES_LIST.length = 0;
+          DATES_LIST.push(...parsedDates);
+          if (!DATES_LIST.includes(state.selectedDate)) {
+            state.selectedDate = DATES_LIST[DATES_LIST.length - 1];
+          }
+          syncDateSelect();
+        }
+      } catch (err) {
+        console.warn('No se pudo sincronizar con Google Sheets; se mantienen datos locales:', err);
+      }
     }
 
     function updateAll() {
@@ -1395,8 +1513,14 @@
       renderTable();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       updateAll();
+      await syncFromGoogleSheet();
+      updateAll();
+      setInterval(async () => {
+        await syncFromGoogleSheet();
+        updateAll();
+      }, 300000);
     });
   </script>
 </body>
