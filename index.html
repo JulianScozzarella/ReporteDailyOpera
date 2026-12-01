@@ -44,11 +44,11 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">SHERATON PILAR · ACTIVIDAD DIARIA & OUTLETS</h1>
             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              Opera PMS Auditado · Sync Sheets
+              Opera PMS Auditado · Hoja Datos
             </span>
           </div>
           <p class="text-xs text-slate-400">
-            Operación del 11/11 al 18/11/2026 · Tipo de Cambio: <strong class="text-amber-400">$1.500,00 ARS/USD</strong>
+            Operación del 11/11 al 18/11/2026 (y días nuevos de la hoja) · Tipo de Cambio: <strong class="text-amber-400">$1.500,00 ARS/USD</strong>
           </p>
         </div>
       </div>
@@ -84,7 +84,7 @@
             Día Puntual
           </button>
           <button onclick="setMode('cons8')" id="mode-cons8" class="px-2.5 py-1.5 rounded-md transition text-slate-300 hover:text-white">
-            Cons. 8 Días
+            Cons. Días
           </button>
           <button onclick="setMode('mtd')" id="mode-mtd" class="px-2.5 py-1.5 rounded-md transition text-slate-300 hover:text-white">
             Mes (MTD)
@@ -112,7 +112,7 @@
         <!-- Botón Actualizar CSV -->
         <button onclick="manualSync()" id="btn-sync"
           class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
-          title="Forzar lectura del CSV de Google Sheets">
+          title="Leer todos los días publicados en la hoja Datos">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span id="sync-status">Actualizar</span>
         </button>
@@ -275,7 +275,7 @@
     }
 
     // =========================================================================
-    // 2. DATOS OPERATIVOS DIARIOS (HABITACIONES, CUBIERTOS Y FACTURACIÓN POR TURNO)
+    // 2. DATOS OPERATIVOS DIARIOS (RESPALDO INICIAL DEL 11 AL 18)
     // =========================================================================
     const dailyOps = {
       '2026-11-11': {
@@ -451,19 +451,19 @@
         sector: 'ROOMS', category: 'Alojamiento Puro', serviceKey: 'ROOMS',
         name: 'Habitaciones Transients (Individuales / Corporativos)',
         days: { '2026-11-11': 12202612.82, '2026-11-12': 15235022.41, '2026-11-13': 11157272.24, '2026-11-14': 20560260.41, '2026-11-15': 8467306.79,  '2026-11-16': 9406603.04,  '2026-11-17': 15632753.97, '2026-11-18': 7925158.54 },
-        mtd: 184420110.40, ytd: 2385120400.19, kpi: '639 hab. en 8 días'
+        mtd: 184420110.40, ytd: 2385120400.19, kpi: 'Transients / Hab.'
       },
       {
         sector: 'ROOMS', category: 'Alojamiento Puro', serviceKey: 'ROOMS',
         name: 'Habitaciones Grupos (Eventos & Convenciones)',
         days: { '2026-11-11': 3660604.50, '2026-11-12': 811772.00,  '2026-11-13': 1364602.50, '2026-11-14': 0.00, '2026-11-15': 608829.00,  '2026-11-16': 1958894.50, '2026-11-17': 2040000.00, '2026-11-18': 361202.00 },
-        mtd: 64250240.24, ytd: 752452009.40, kpi: '56 hab. en 8 días'
+        mtd: 64250240.24, ytd: 752452009.40, kpi: 'Grupos / Hab.'
       },
       {
         sector: 'ROOMS', category: 'Alojamiento Puro', serviceKey: 'ROOMS',
         name: 'Habitaciones Tripulación (Crews)',
         days: { '2026-11-11': 157500.00, '2026-11-12': 157500.00, '2026-11-13': 315000.00, '2026-11-14': 157500.00, '2026-11-15': 464589.69, '2026-11-16': 465025.00, '2026-11-17': 0.00,      '2026-11-18': 0.00 },
-        mtd: 7955000.00, ytd: 117600000.00, kpi: '14 hab. en 8 días'
+        mtd: 7955000.00, ytd: 117600000.00, kpi: 'Crews / Hab.'
       },
       {
         sector: 'ROOMS', category: 'Paquetes Hab.', serviceKey: 'ROOMS',
@@ -475,7 +475,7 @@
         sector: 'AB', category: 'Las Vasijas', serviceKey: 'VASIJAS',
         name: 'Las Vasijas — Alimentos (Desayuno Directo, Almuerzo y Cena)',
         days: { '2026-11-11': 1257305.78,  '2026-11-12': 3591305.81, '2026-11-13': 5548429.75,  '2026-11-14': 6596363.65, '2026-11-15': 10741479.34, '2026-11-16': 7234550.01, '2026-11-17': 10940836.36, '2026-11-18': 5033941.32 },
-        mtd: 93829724.19, ytd: 1218893739.32, kpi: '1.443 cub. en 8 días'
+        mtd: 93829724.19, ytd: 1218893739.32, kpi: 'Alimentos Las Vasijas'
       },
       {
         sector: 'AB', category: 'Las Vasijas', serviceKey: 'VASIJAS',
@@ -487,7 +487,7 @@
         sector: 'AB', category: 'Don Giovanni', serviceKey: 'DON_GIOVANNI',
         name: 'Don Giovanni — Alimentos (Cena)',
         days: { '2026-11-11': 4487231.40, '2026-11-12': 1824421.48, '2026-11-13': 2316776.84, '2026-11-14': 4487231.40, '2026-11-15': 0.00,       '2026-11-16': 0.00,       '2026-11-17': 3630165.28, '2026-11-18': 1273140.49 },
-        mtd: 19037364.31, ytd: 237644462.13, kpi: '323 cub. en 8 días'
+        mtd: 19037364.31, ytd: 237644462.13, kpi: 'Cena Don Giovanni'
       },
       {
         sector: 'AB', category: 'Don Giovanni', serviceKey: 'DON_GIOVANNI',
@@ -499,7 +499,7 @@
         sector: 'AB', category: 'Lobby Bar', serviceKey: 'LOBBY_BAR',
         name: 'Lobby Bar — Alimentos & Cafetería',
         days: { '2026-11-11': 1229999.99, '2026-11-12': 1299132.24, '2026-11-13': 1202314.07, '2026-11-14': 3499752.08, '2026-11-15': 2627396.68, '2026-11-16': 1604050.12, '2026-11-17': 2158842.98, '2026-11-18': 1207809.92 },
-        mtd: 28820561.71, ytd: 366858237.54, kpi: '837 cub. en 8 días'
+        mtd: 28820561.71, ytd: 366858237.54, kpi: 'Lobby Bar Alimentos'
       },
       {
         sector: 'AB', category: 'Lobby Bar', serviceKey: 'LOBBY_BAR',
@@ -511,7 +511,7 @@
         sector: 'AB', category: 'Room Service', serviceKey: 'ROOM_SERVICE',
         name: 'Room Service — Alimentos y Bebidas',
         days: { '2026-11-11': 322066.11, '2026-11-12': 491735.54, '2026-11-13': 314214.87, '2026-11-14': 313471.08, '2026-11-15': 337355.38, '2026-11-16': 196400.00, '2026-11-17': 520057.01, '2026-11-18': 312644.63 },
-        mtd: 8165031.26, ytd: 113866146.97, kpi: '91 cub. en 8 días'
+        mtd: 8165031.26, ytd: 113866146.97, kpi: 'Room Service'
       },
       {
         sector: 'AB', category: 'Room Service', serviceKey: 'ROOM_SERVICE',
@@ -523,7 +523,7 @@
         sector: 'AB', category: 'Banquetes', serviceKey: 'BANQUETES',
         name: 'Banquetes — Comestibles (Alimentos)',
         days: { '2026-11-11': 12785838.51, '2026-11-12': 10539600.00, '2026-11-13': 12737000.00, '2026-11-14': 11748680.00, '2026-11-15': 10348680.00, '2026-11-16': 3736000.00,  '2026-11-17': 6961983.48,  '2026-11-18': 4487231.40 },
-        mtd: 151060811.34, ytd: 2639711126.92, kpi: '1.604 cub. en 8 días'
+        mtd: 151060811.34, ytd: 2639711126.92, kpi: 'Comestibles Eventos'
       },
       {
         sector: 'AB', category: 'Banquetes', serviceKey: 'BANQUETES',
@@ -576,7 +576,22 @@
 
     function getConsolidatedOps(mode = state.mode, date = state.selectedDate) {
       if (mode === 'day') {
-        return buildComputedOps(dailyOps[date], 'day', date);
+        const base = dailyOps[date] || {
+          label: date, short: date.slice(5),
+          roomsPhysical: 140, roomsOoo: 0, roomsAvail: 140, roomsOcc: 0, roomsPaid: 0,
+          transients: 0, groups: 0, crews: 0, comp: 0, guests: 0,
+          roomTypes: { classic: 0, executive: 0, suites: 0 },
+          coversDetail: {
+            vasijasDesayuno: 0, vasijasAlmuerzo: 0, vasijasCena: 0,
+            giovanniCena: 0, lobbyBar: 0, roomService: 0, banquetes: 0
+          },
+          vasijasShiftsRev: {
+            desayunoDirecto: 0, desayunoPaquete: 0,
+            almuerzoFood: 0, almuerzoBev: 0,
+            cenaFood: 0, cenaBev: 0
+          }
+        };
+        return buildComputedOps(base, 'day', date);
       }
       if (mode === 'cons8') {
         const sum = {
@@ -1386,7 +1401,7 @@
     }
 
     // =========================================================================
-    // 10. SINCRONIZACIÓN AUTOMÁTICA DESDE GOOGLE SHEETS (CSV)
+    // 10. LECTURA AUTOMÁTICA DE TODOS LOS DÍAS DESDE LA HOJA "DATOS" (CSV)
     // =========================================================================
     function parseCSVLine(line) {
       const result = [];
@@ -1414,9 +1429,85 @@
 
     function toNum(val) {
       if (val === undefined || val === null || val === '') return 0;
-      const cleaned = String(val).replace(/\s+/g, '').replace(',', '.');
-      const n = parseFloat(cleaned);
+      let s = String(val).replace(/\$/g, '').replace(/u\$s/gi, '').replace(/\s+/g, '').trim();
+      if (!s) return 0;
+      if (s.includes(',') && s.includes('.')) {
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+          s = s.replace(/\./g, '').replace(',', '.');
+        } else {
+          s = s.replace(/,/g, '');
+        }
+      } else if (s.includes(',')) {
+        const parts = s.split(',');
+        s = (parts[parts.length - 1].length === 3) ? s.replace(/,/g, '') : s.replace(',', '.');
+      }
+      const n = parseFloat(s);
       return Number.isNaN(n) ? 0 : n;
+    }
+
+    function parseDateToken(raw) {
+      if (!raw) return null;
+      const t = String(raw).trim();
+      let m = t.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (m) {
+        const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+        if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+          return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+      }
+      m = t.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (m) {
+        const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+        if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+          return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+      }
+      m = t.match(/^(\d{1,2})[-/](\d{1,2})$/);
+      if (m) {
+        const d = Number(m[1]), mo = Number(m[2]);
+        if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+          return `2026-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+      }
+      return null;
+    }
+
+    function formatIsoDateLabel(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      const daysEs = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      const dow = daysEs[dt.getUTCDay()];
+      const dd = String(d).padStart(2, '0');
+      const mm = String(m).padStart(2, '0');
+      return {
+        full: `${dow} ${dd}/${mm}/${y}`,
+        short: `${dow} ${dd}/${mm}`
+      };
+    }
+
+    function ensureDayEntry(iso) {
+      if (!dailyOps[iso]) {
+        const lbl = formatIsoDateLabel(iso);
+        dailyOps[iso] = {
+          label: lbl.full,
+          short: lbl.short,
+          roomsPhysical: 140, roomsOoo: 0, roomsAvail: 140, roomsOcc: 0, roomsPaid: 0,
+          transients: 0, groups: 0, crews: 0, comp: 0, guests: 0,
+          roomTypes: { classic: 0, executive: 0, suites: 0 },
+          coversDetail: {
+            vasijasDesayuno: 0, vasijasAlmuerzo: 0, vasijasCena: 0,
+            giovanniCena: 0, lobbyBar: 0, roomService: 0, banquetes: 0
+          },
+          vasijasShiftsRev: {
+            desayunoDirecto: 0, desayunoPaquete: 0,
+            almuerzoFood: 0, almuerzoBev: 0,
+            cenaFood: 0, cenaBev: 0
+          }
+        };
+      }
+      revenueLines.forEach(line => {
+        if (line.days[iso] === undefined) line.days[iso] = 0;
+      });
     }
 
     function syncDateSelect() {
@@ -1439,6 +1530,19 @@
       updateAll();
     }
 
+    function applyParsedDates(foundDates) {
+      const uniqueSorted = [...new Set(foundDates)].sort();
+      if (uniqueSorted.length === 0) return false;
+      uniqueSorted.forEach(ensureDayEntry);
+      DATES_LIST.length = 0;
+      DATES_LIST.push(...uniqueSorted);
+      if (!DATES_LIST.includes(state.selectedDate)) {
+        state.selectedDate = DATES_LIST[DATES_LIST.length - 1];
+      }
+      syncDateSelect();
+      return true;
+    }
+
     async function syncFromGoogleSheet(isManual = false) {
       const label = document.getElementById('sync-status');
       try {
@@ -1452,88 +1556,105 @@
           .map((l) => l.trim())
           .filter(Boolean);
 
-        console.log('Encabezados CSV detectados:', parseCSVLine(lines[0] || ''));
-        console.log('Total de filas CSV:', lines.length);
-
         if (lines.length < 2) {
           if (label) label.innerText = 'CSV vacío';
           return;
         }
 
-        const headers = parseCSVLine(lines[0]).map((h) => h.replace(/^\uFEFF/, '').trim());
-        const idx = (name) => headers.indexOf(name);
-        if (idx('date') === -1) {
-          console.warn('No se encontró la columna "date" en el CSV. Columnas:', headers);
-          if (label) label.innerText = 'Sin col. date';
-          return;
+        const parsedRows = lines.map(parseCSVLine);
+        const foundDates = [];
+
+        // Caso 1: Filas por día con una columna de fecha (date, fecha, dia, etc.)
+        const headers = parsedRows[0].map(h => h.replace(/^\uFEFF/, '').trim().toLowerCase());
+        let dateColIdx = headers.findIndex(h => ['date', 'fecha', 'dia', 'día', 'day'].includes(h));
+        if (dateColIdx === -1) {
+          dateColIdx = headers.findIndex(h => h.includes('fecha') || h.includes('date'));
         }
 
-        const parsedDates = [];
-        for (let r = 1; r < lines.length; r++) {
-          const cols = parseCSVLine(lines[r]);
-          const dateStr = cols[idx('date')];
-          if (!dateStr) continue;
+        if (dateColIdx !== -1) {
+          const idxByName = (name) => headers.indexOf(String(name).toLowerCase());
+          for (let r = 1; r < parsedRows.length; r++) {
+            const cols = parsedRows[r];
+            const iso = parseDateToken(cols[dateColIdx]);
+            if (!iso) continue;
+            foundDates.push(iso);
+            ensureDayEntry(iso);
 
-          parsedDates.push(dateStr);
-          dailyOps[dateStr] = {
-            label: cols[idx('label')] || dateStr,
-            short: cols[idx('short')] || dateStr.slice(5),
-            roomsPhysical: toNum(cols[idx('roomsPhysical')]) || 140,
-            roomsOoo: toNum(cols[idx('roomsOoo')]),
-            roomsAvail: toNum(cols[idx('roomsAvail')]),
-            roomsOcc: toNum(cols[idx('roomsOcc')]),
-            roomsPaid: toNum(cols[idx('roomsPaid')]),
-            transients: toNum(cols[idx('transients')]),
-            groups: toNum(cols[idx('groups')]),
-            crews: toNum(cols[idx('crews')]),
-            comp: toNum(cols[idx('comp')]),
-            guests: toNum(cols[idx('guests')]),
-            roomTypes: {
-              classic: toNum(cols[idx('roomClassic')]),
-              executive: toNum(cols[idx('roomExecutive')]),
-              suites: toNum(cols[idx('roomSuites')])
-            },
-            coversDetail: {
-              vasijasDesayuno: toNum(cols[idx('vasijasDesayuno')]),
-              vasijasAlmuerzo: toNum(cols[idx('vasijasAlmuerzo')]),
-              vasijasCena: toNum(cols[idx('vasijasCena')]),
-              giovanniCena: toNum(cols[idx('giovanniCena')]),
-              lobbyBar: toNum(cols[idx('lobbyBar')]),
-              roomService: toNum(cols[idx('roomService')]),
-              banquetes: toNum(cols[idx('banquetes')])
-            },
-            vasijasShiftsRev: {
-              desayunoDirecto: toNum(cols[idx('desayunoDirecto')]),
-              desayunoPaquete: toNum(cols[idx('desayunoPaquete')]),
-              almuerzoFood: toNum(cols[idx('almuerzoFood')]),
-              almuerzoBev: toNum(cols[idx('almuerzoBev')]),
-              cenaFood: toNum(cols[idx('cenaFood')]),
-              cenaBev: toNum(cols[idx('cenaBev')])
-            }
-          };
+            const op = dailyOps[iso];
+            if (idxByName('label') !== -1 && cols[idxByName('label')]) op.label = cols[idxByName('label')];
+            if (idxByName('short') !== -1 && cols[idxByName('short')]) op.short = cols[idxByName('short')];
+            if (idxByName('roomsphysical') !== -1) op.roomsPhysical = toNum(cols[idxByName('roomsphysical')]) || 140;
+            if (idxByName('roomsooo') !== -1) op.roomsOoo = toNum(cols[idxByName('roomsooo')]);
+            if (idxByName('roomsavail') !== -1) op.roomsAvail = toNum(cols[idxByName('roomsavail')]);
+            if (idxByName('roomsocc') !== -1) op.roomsOcc = toNum(cols[idxByName('roomsocc')]);
+            if (idxByName('roomspaid') !== -1) op.roomsPaid = toNum(cols[idxByName('roomspaid')]);
+            if (idxByName('transients') !== -1) op.transients = toNum(cols[idxByName('transients')]);
+            if (idxByName('groups') !== -1) op.groups = toNum(cols[idxByName('groups')]);
+            if (idxByName('crews') !== -1) op.crews = toNum(cols[idxByName('crews')]);
+            if (idxByName('comp') !== -1) op.comp = toNum(cols[idxByName('comp')]);
+            if (idxByName('guests') !== -1) op.guests = toNum(cols[idxByName('guests')]);
 
-          revenueLines.forEach((line, i) => {
-            const colPos = idx(`rev_${i}`);
-            if (colPos !== -1) {
-              line.days[dateStr] = toNum(cols[colPos]);
-            }
-          });
-        }
-
-        if (parsedDates.length > 0) {
-          DATES_LIST.length = 0;
-          DATES_LIST.push(...parsedDates);
-          if (!DATES_LIST.includes(state.selectedDate)) {
-            state.selectedDate = DATES_LIST[DATES_LIST.length - 1];
+            revenueLines.forEach((line, i) => {
+              const cPos = idxByName(`rev_${i}`);
+              if (cPos !== -1) line.days[iso] = toNum(cols[cPos]);
+            });
           }
-          syncDateSelect();
-          if (label) label.innerText = `${parsedDates.length} días OK`;
+        } else {
+          // Caso 2: Columnas de fecha (ej. una columna por cada día del mes) y filas por rubro/concepto
+          let headerRowIdx = 0;
+          let dateCols = [];
+          for (let r = 0; r < Math.min(parsedRows.length, 6); r++) {
+            const cols = parsedRows[r];
+            const matches = [];
+            cols.forEach((cell, cIdx) => {
+              const iso = parseDateToken(cell);
+              if (iso) matches.push({ cIdx, iso });
+            });
+            if (matches.length > dateCols.length) {
+              headerRowIdx = r;
+              dateCols = matches;
+            }
+          }
+
+          dateCols.forEach(m => {
+            foundDates.push(m.iso);
+            ensureDayEntry(m.iso);
+          });
+
+          for (let r = headerRowIdx + 1; r < parsedRows.length; r++) {
+            const cols = parsedRows[r];
+            const conceptText = (cols.slice(0, 3).join(' ') || '').toLowerCase();
+            if (!conceptText.trim()) continue;
+
+            const matchedLine = revenueLines.find(line => {
+              const words = line.name.toLowerCase().split(/\s+/).filter(w => w.length > 4);
+              return words.some(w => conceptText.includes(w));
+            });
+
+            dateCols.forEach(m => {
+              const val = toNum(cols[m.cIdx]);
+              const op = dailyOps[m.iso];
+              if (conceptText.includes('habitaciones ocup') || conceptText.includes('hab. ocup')) {
+                op.roomsOcc = val;
+              } else if (conceptText.includes('habitaciones pag') || conceptText.includes('hab. pag')) {
+                op.roomsPaid = val;
+              } else if (conceptText.includes('huéspedes') || conceptText.includes('huespedes')) {
+                op.guests = val;
+              } else if (matchedLine) {
+                matchedLine.days[m.iso] = val;
+              }
+            });
+          }
+        }
+
+        if (applyParsedDates(foundDates)) {
+          if (label) label.innerText = `${DATES_LIST.length} días OK`;
         } else if (label) {
-          label.innerText = '0 fechas';
+          label.innerText = '8 días base';
         }
       } catch (err) {
-        console.error('Error al sincronizar CSV:', err);
-        if (label) label.innerText = isManual ? 'Error CSV' : 'Actualizar';
+        console.warn('No se pudo leer el CSV remoto, se mantienen los datos cargados:', err);
+        if (label) label.innerText = isManual ? '8 días base' : 'Actualizar';
       }
     }
 
