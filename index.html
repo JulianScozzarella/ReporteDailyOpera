@@ -11,7 +11,7 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
     body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
     .card-shadow { box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05); }
     .sector-btn.active {
@@ -31,6 +31,7 @@
   </style>
 </head>
 <body class="text-slate-800 antialiased pb-16">
+
   <!-- HEADER EJECUTIVO -->
   <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
@@ -42,8 +43,8 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold tracking-tight">SHERATON PILAR · ACTIVIDAD DIARIA & OUTLETS</h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              Hoja DATOS · Sincronizada
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" id="header-period-badge">
+              Hoja DATOS · 27 Días
             </span>
           </div>
           <p class="text-xs text-slate-400">
@@ -51,8 +52,10 @@
           </p>
         </div>
       </div>
+
       <!-- CONTROLES DE FECHA, PERÍODO Y MONEDA -->
       <div class="flex flex-wrap items-center gap-2">
+        <!-- Navegador de Día Puntual -->
         <div id="day-navigator" class="flex items-center bg-slate-800 rounded-lg p-1 border border-slate-700">
           <button onclick="stepDay(-1)" class="p-1.5 text-slate-300 hover:text-white hover:bg-slate-700 rounded-md transition" title="Día anterior">
             <i data-lucide="chevron-left" class="w-4 h-4"></i>
@@ -65,6 +68,8 @@
             <i data-lucide="chevron-right" class="w-4 h-4"></i>
           </button>
         </div>
+
+        <!-- Selector de Modo -->
         <div class="bg-slate-800 p-1 rounded-lg flex text-xs font-medium border border-slate-700">
           <button onclick="setMode('day')" id="mode-day" class="px-2.5 py-1.5 rounded-md transition bg-amber-500 text-slate-900 font-semibold">
             Día Puntual
@@ -79,6 +84,8 @@
             Año (YTD)
           </button>
         </div>
+
+        <!-- Selector Moneda -->
         <div class="bg-slate-800 p-1 rounded-lg flex text-xs font-medium border border-slate-700">
           <button onclick="setCurrency('ARS')" id="curr-ars" class="px-2.5 py-1.5 rounded-md transition bg-white text-slate-900 font-semibold">
             ARS $
@@ -87,30 +94,37 @@
             USD u$s
           </button>
         </div>
+
+        <!-- Botón Centavos (,00) -->
         <button onclick="toggleDecimals()" id="btn-decimals" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-amber-400 border border-slate-700 hover:bg-slate-700 transition">
           ,00 Activo
         </button>
-        <button onclick="manualSync()" id="btn-sync" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer" title="Sincronizar datos">
+
+        <!-- Botón Actualizar CSV -->
+        <button onclick="manualSync()" id="btn-sync"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
+          title="Sincronizar datos desde Google Sheets">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span id="sync-status">Actualizar</span>
         </button>
       </div>
     </div>
   </header>
+
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
     <!-- 1. INDICADORES PRINCIPALES -->
     <section class="space-y-3 tabular-nums">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-sm font-bold uppercase tracking-wider text-slate-600 flex items-center gap-2">
           <i data-lucide="activity" class="w-4 h-4 text-amber-500"></i>
-          Resumen de Actividad: <span id="hero-period-label" class="text-slate-900">Cargando...</span>
+          Resumen de Actividad: <span id="hero-period-label" class="text-slate-900">Mar 24/11/2026</span>
         </h2>
         <span class="text-xs text-slate-500">Inventario físico: <strong>140 habitaciones</strong></span>
       </div>
       <div id="hero-kpi-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
     </section>
 
-    <!-- 2. SECTORES -->
+    <!-- 2. NAVEGACIÓN POR ÁREA / SECTOR -->
     <section class="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 rounded-xl card-shadow border border-slate-200/80">
       <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
         <button onclick="setSector('ALL')" id="sec-ALL" class="sector-btn active flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-transparent transition">
@@ -173,7 +187,8 @@
           <p class="text-xs text-slate-400">Valores conciliados por Día, Acumulado, Mes (MTD) y Año (YTD).</p>
         </div>
         <div class="relative w-full sm:w-64">
-          <input type="text" id="searchInput" oninput="renderTable()" placeholder="Buscar restaurante, desayuno, salón..." class="w-full text-xs border border-slate-200 rounded-lg pl-8 pr-3 py-2 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <input type="text" id="searchInput" oninput="renderTable()" placeholder="Buscar restaurante, desayuno, salón..."
+            class="w-full text-xs border border-slate-200 rounded-lg pl-8 pr-3 py-2 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
           <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
         </div>
       </div>
@@ -199,10 +214,11 @@
 
   <script>
     const EXCHANGE_RATE = 1500;
-    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS5yibnl7tE77MggL49xBwOydo48AhZiIgSQu9LIfhaIOcCMe9CMLzx590F9bVxAgNs55n0vecIuHjW/pub?output=csv';
+    const SHEET_CSV_URL =
+      'https://docs.google.com/spreadsheets/d/e/2PACX-1vS5yibnl7tE77MggL49xBwOydo48AhZiIgSQu9LIfhaIOcCMe9CMLzx590F9bVxAgNs55n0vecIuHjW/pub?output=csv';
+
     const DATES_LIST = [];
     const dailyOps = {};
-    let colMap = {}; // Mapa dinámico de columnas por nombre
 
     let state = {
       selectedDate: '2026-11-24',
@@ -235,10 +251,34 @@
       { sector: 'SPA', category: 'Otros Departamentos', serviceKey: 'SPA', name: 'Telefonía, Internet, Lavandería y Otros', days: {}, mtd: 0, ytd: 0, kpi: 'Otros Departamentos' }
     ];
 
-    // Array estático de datos base de contingencia
+    // Colección completa de los 27 días base
     const INITIAL_DATOS_ROWS = [
       ['24/10/2026','10','2026','140','290','36','167','13','0','13','180','53000.01','7','479600','103','9053125','0','0','9','303200','40','1139942.27','118','1821425.04','0','0','0','0','0','0','36','2901200.01','0','0','0','0','4','233500','9','477000','0','0','0','0','0','0','0','0','0','0'],
       ['25/10/2026','10','2026','140','268','0','80','28','0','0','182','196000.01','86','5737050.1','0','-387900','0','0','4','139700','28','972914.2','48','1851900.01','0','0','0','0','0','0','0','0','0','0','3','100800','9','492100','16','919000','0','0','0','0','0','0','0','0','0','0'],
+      ['31/10/2026','10','2026','109','2','0','2','1','140','264','31','207','34','0','0','0','0','0','7062075','0','493500','-94500','21789630','7124132.25','1927892.58','3519000','1596787.8','0','1483495.99','2657009.24','215702.48','50826.44','0','0','0','0','0','0','0','0','0','16909711.52','270000','0','50800','0','2526450.44','1024.53','3846000','0','37805.57','952500','0','115909.09','0','0','0','0','89','0.01','12','791850','163','10100650.01','0','0','10','214200','71','2234491.21','126','2612820.02','0','0','0','0','0','0','31','2710113.27','0','0','0','0','4','127000','30','1056700','0','0','0','0','0','0','0','0','0','0'],
+      ['1/11/2026','11','2026','15','2','2','0','1','140','336','0','97','10','0','0','1628543.62','0','385500','330600','2536005','2867776.82','903305.8','787500','-483471.06','0','537186.1','1915867.95','350413.22','63636.36','0','0','0','0','0','0','0','0','0','0','0','0','0','0','103312.43','0','798000','0','-462.69','210000','0','0','120000','0','0','0','263','162000.01','73','4401009.91','0','0','0','0','3','52000','68','2134900.28','26','832295.06','0','0','0','0','0','0','0','0','0','0','0','0','1','93000','9','501000','0','0','0','0','0','0','0','0','0','0'],
+      ['2/11/2026','11','2026','33','4','2','0','16','140','37','0','66','8','0','0','5680812.16','340650.4','750000','330600','1228500','74380.17','0','1350000','0','0','672458.68','774462.85','367768.6','47933.88','0','0','0','0','0','0','0','0','0','0','0','0','0','0','495870.26','0','1215000','0','24.75','375000','0','72727.27','120000','0','0','0','37','90000.01','0','0','0','0','0','0','11','168175','22','625500.03','33','933100.04','0','0','0','0','0','0','0','0','0','0','0','0','0','0','8','527000','0','0','0','0','0','0','0','0','0','0'],
+      ['3/11/2026','11','2026','95','9','3','0','0','140','235','0','124','12','0','393','17780980','0','1969440','468600','1867500','13687239.6','4339297.53','3330000','0','0','512466.97','1813057.87','455785.14','41322.31','0','0','0','0','17495000','0','700000','6222000','0','0','0','0','0','0','349588.94','0','3544500','0','165.2','877500','0','0','0','0','0','0','66','367809.93','100','10277600','69','11077200','0','0','15','442800','18','339200.08','91','2042385','0','0','0','0','0','0','0','0','0','0','0','0','0','0','12','819000','0','0','0','0','0','0','0','0','0','0'],
+      ['4/11/2026','11','2026','61','10','3','0','0','140','305','0','88','5','0','100','9412858.9','183865.04','1925190','1211100','3726000','8847915.31','2308776.87','2482500','0','0','781446.29','1221652.99','98347.11','90413.23','0','0','0','0','1938000','0','700000','245000','0','0','0','0','0','0','1689670.25','0','2049000','0','148.66','652500','0','63636.36','0','0','0','0','168','549297.53','96','9839900','41','3304400','0','0','3','35900','43','1123000.09','42','1310850','0','0','0','0','0','0','0','0','0','0','0','0','1','49400','4','179000','0','0','0','0','0','0','0','0','0','0'],
+      ['5/11/2026','11','2026','87','9','3','1','1','140','131','0','142','4','0','95','13389392.2','225000','1595690','840600','4203000','1664462.8','627181.82','2512500','0','0','848838.85','3156859.53','81404.96','13223.14','0','0','0','0','5017000','0','600000','216000','0','0','0','0','0','0','1071490.94','0','2256000','0','148.63','810000','0','0','0','0','0','0','108','291200.01','0','0','23','2427850','0','0','26','821400','56','1800350.06','60','2270145','0','0','0','0','0','0','0','0','0','0','0','0','1','62000','3','144500','0','0','0','0','0','0','0','0','0','0'],
+      ['6/11/2026','11','2026','47','5','4','6','1','140','142','34','111','12','0','0','4012473.21','0','803340','371250','7155045','1526735.75','1214421.65','2145000','2366415.73','11570.25','673983.51','1643471.1','149173.54','192148.76','0','0','0','0','0','0','0','0','0','0','0','0','0','0','325828.94','0','2073000','0','-173.66','562500','0','278512.4','0','0','0','0','104','100600.01','0','0','38','2198250.4','0','0','16','228720','39','1469800.02','56','1105600.08','0','0','0','0','0','0','34','3245363.06','0','0','1','21500','2','79000','9','598000','0','0','0','0','0','0','0','0','0','0'],
+      ['7/11/2026','11','2026','99','4','3','0','1','140','269','38','217','29','0','110','13615362.92','0','681201.71','284250','15245565','6082533.37','3594338.86','4095000','1392479.35','0','1583057.88','3660578.59','303305.79','203388.42','0','0','0','0','4230000','0','0','0','0','0','0','0','0','0','960748.77','0','4014000','0','371.64','1020000','0','0','0','0','0','0','4','82700','152','2687365.31','113','6241200','0','0','7','129900','74','2210700','136','4173200.14','0','0','0','0','0','0','38','2600400.02','0','0','2','32700','8','570400','19','1064600','0','0','0','0','0','0','0','0','0','0'],
+      ['8/11/2026','11','2026','96','8','3','2','1','140','426','0','301','25','0','2','10220759.86','0','1818450','245100','16938480','6862260.5','2001074.4','3645000','-483471.06','0','2097438.08','4365124.03','387190.09','106942.15','0','0','0','0','0','0','0','0','0','3472871.49','12553690.12','0','0','0','1783804.16','0','3388500','0','49.41','870000','0','79338.84','0','0','0','0','250','111200.01','59','3788500.01','117','6532935.09','0','0','5','65500','154','4875400.03','142','3044300.06','0','0','0','0','0','0','0','0','0','0','2','145400','3','77000','20','1213300','0','0','0','0','0','0','0','0','0','0'],
+      ['9/11/2026','11','2026','57','9','2','1','1','140','305','0','277','21','0','0','6912250.05','0','1925550','-158400','5704290','1902903.18','599173.56','2205000','0','0','1971632.26','4733553.91','608842.98','206611.57','0','0','0','0','0','0','0','0','0','0','0','0','0','0','1170870.26','0','1951500','0','41.17','615000','0','123966.94','0','0','0','0','258','37200.01','47','2990312.81','0','0','0','0','11','252600','143','4714700.2','123','3188975','0','0','0','0','0','0','0','0','0','0','0','0','2','120000','19','946700','0','0','0','0','0','0','0','0','0','0'],
+      ['10/11/2026','11','2026','94','9','2','0','1','140','259','0','147','5','0','70','16909955.46','0','1171050,-106800','1735500','6529752.06','2675371.92','3600000','-42148.76','0','826661.2','2432735.52','14049.59','55371.9','0','0','0','0','5600000','0','1500000','0','0','0','0','0','0','0','252066.94','0','3897000','0','-413.22','990000','0','160330.57','0','0','0','0','161','133600.01','0','0','98','11068600','0','0','21','368560','55','2073910.01','71','1524400','0','0','0','0','0','0','0','0','0','0','1','51000','2','97000','2','29000','0','0','0','0','0','0','0','0','0','0'],
+      ['11/11/2026','11','2026','110','8','2','0','1','140','299','0','89','8','0','457','22379700','246000','1695600','-106800','1215000','11917904.94','3240814.05','3885000','0','0','287285.14','1465619.89','156198.34','103305.78','0','0','0','0','20646107.44','0','3900000','3737024.79','0','0','0','0','0','0','1281202.49','0','4000500','0','57.8','1102500','0','0','0','0','0','0','134','587600.01','131','13955900','34','3789050','0','0','11','190300','19','670700.04','59','1274015','0','0','0','0','0','0','0','0','0','0','1','50000','0','0','7','299500','0','0','0','0','0','0','0','0','0','0'],
+      ['12/11/2026','11','2026','29','6','2','0','3','140','223','1','89','2','0','258','5036020','2700000','1031490','-150900','706500','7149685.2','4193058.68','1477500','31404.96','5785.12','540640.54','1211322.38','42148.76','33140.5','0','0','0','0','13995000','0','3300000','1840000','0','0','0','0','0','0','437190.12','0','1287000','0','-16.56','502500','0','104132.23','0','0','0','0','141','10600.1','49','4915000','33','8545020','0','0','8','102700.04','47','1031475.1','34','985700','0','0','0','0','1','45000','0','0','0','0','1','24100','0','0','1','67000','0','0','0','0','0','0','0','0','0','0'],
+      ['13/11/2026','11','2026','74','1','1','2','1','140','75','29','116','4','0','208','12466950','0','31500','-284250','6438000','930000.01','415785.12','2790000','429146.84','0','702045.45','2573950.61','145454.55','67768.59','0','0','0','0','8967100','0','2400000','2205900','0','0','2510738.02','0','0','0','2808265.29','0','3054000','0','-190.18','720000','0','-12396.69','0','0','0','0','54','0.01','0','0','21','1554300','0','0','10','162200','64','2863895.17','42','937860.01','0','0','0','0','0','0','29','2450267.68','0','0','1','50000','0','0','3','208000','0','0','0','0','0','0','0','0','0','0'],
+      ['14/11/2026','11','2026','122','2','0','3','0','140','240','29','179','16','4','246','11981407.32','0','219000','-576000','17679690','4513881.55','1260371.91','4119000','1717017.24','0','1602520.69','2808925.65','66363.64','54545.45','0','0','51239.67','41818.18','13703100','0','0','5316900','0','0','0','0','0','0','1830579.36','0','4878000','0','15140.35','1065000','0','67561.98','0','0','0','0','143','252000.01','40','2627096.69','57','3988100','0','0','11','374750','53','2054230','115','2933370.01','0','0','0','0','0','0','29','3001090.91','0','0','1','50000','8','540000','7','263900','0','0','0','0','0','0','4','112600','0','0'],
+      ['15/11/2026','11','2026','58','6','0','1','0','140','296','0','142','3','0','114','14025222.86','0','2303990','-576000','2317500','2190807.6','697024.8','2280000','-966942.12','0','1032578.53','2346694.23','38016.53','136363.63','0','0','0','0','7716000','0','1200000','1311000','0','0','0','0','0','0','1069836.37','0','2100000','0','-206.65','705000','0','0','0','0','0','0','245','0.01','51','3461650','0','32627.15','0','0','4','56600','96','2907100.04','42','1138220','0','0','0','0','0','0','0','0','0','0','2','183000','0','0','1','54000','0','0','0','0','0','0','0','0','0','0'],
+      ['16/11/2026','11','2026','88','9','3','0','26','140','175','0','107','4','0','144','9406603.04','0','1764810,-36000','7548000','5969049.59','1467917.36','3357000','0','0','956962.81','1636281.03','94214.87','40495.87','0','0','0','0','4597600','0','2600000','210000','0','0','0','0','0','0','1053720.67','0','1831500','0','7731.24','1050000','0','0','0','0','0','0','92','99000.01','83','8899730','0','0','0','0','15','269500','31','957900.12','61','1910425','0','0','0','0','0','0','0','0','0','0','1','25000','1','73400','2','138000','0','0','0','0','0','0','0','0','0','0'],
+      ['17/11/2026','11','2026','97','11','3','0','27','0','140','242','0','126','7','0','0','126','0','0','14889364.51','0','2462310','324000','7300864','9349071.542','3065893.818','3359238','153201.2361','0','1309012.594','1715516.646','282006.0588','135627.5481','0','0','0','0','6964640','0','2001333.333','608405.3333','0','0','0','0','0','0','606810.9011','0','1916777','0','7678.525607','1080720','0','113298.6221','0','0','0','0','126','260330.5868','68','5906363.636','48','6240000','0','0','23','341370.5824','36','724793.4215','67','1956487.636','0','0','0','0','0','0','0','0','0','0','1','64462.80992','0','0','6','352892.562','0','0','0','0','0','0','0','0','0','0'],
+      ['18/11/2026','11','2026','61','13','3','0','27','140','199','0','87','9','0','51','10401722.49','0','2822782.5','-15950','3896112','4030513.965','882569.0323','2179155','0','0','1282479.012','1077554.298','355187.6856','232794.7233','0','0','0','0','2041316.129','0','1200774.194','250161.2903','0','0','0','0','0','0','1316139.485','0','1009701','0','8.135245161','682440','0','0','0','0','0','0','150','604897.53','49','5336100','0','0','0','0','13','157200','17','711400','57','2015199.15','0','0','0','0','0','0','0','0','0','0','1','168500','0','0','8','542500','0','0','0','0','0','0','0','0','0','0'],
+      ['19/11/2026','11','2026','38','13','3','0','5','140','189','0','87','8','0','118','5539410.9','0','2822782.5','21700','4008424','8018578.51','2451338.85','1914250','0','0','834884.3','1348264.49','230991.74','83140.49','0','0','0','0','4823000','0','0','290000','0','0','0','0','0','0','1998554.55','0','1312850','0','-231.46','558000','0','162809.92','0','0','0','0','93','159000.01','71','7669600','25','4840000','0','0','14','272800','36','1019420.02','37','1358390','0','0','0','0','0','0','0','0','0','0','2','48100','0','0','6','332000','0','0','0','0','0','0','0','0','0','0'],
+      ['20/11/2026','11','2026','33','13','3','0','5','140','97','36','92','4','0','0','8234522.21','0','2410087','137950','2929360.5','689049.62','261392.57','1531400','1918456.36','0','703479.33','1799421.5','146694.22','138016.52','0','0','0','0','0','0','0','0','0','0','0','0','0','0','3.32','0','1522100','0','7708.6','558000','0','61983.47','180389','0','0','0','76','61000.01','1','14000','20','1101750','0','0','6','114900','39','1584500','47','1352110','0','0','0','0','0','0','36','2586332.23','0','0','2','104000','0','0','2','240500','0','0','0','0','0','0','0','0','0','0'],
+      ['21/11/2026','11','2026','74','6','3','1','3','140','206','18','107','11','77','14','12190337.33','0','1085924.34','232353.26','11921980','4692004.21','3775487.62','3148050','-142742.97','0','751925.68','1684380.25','199669.42','77685.95','0','0','596033.08','870661.18','882000','0','0','0','0','0','0','0','0','0','5239052.9','0','3295300','0','15632.06','875750','0','13636.36','0','0','0','0','95','24000.01','27','1856475','84','5586350','0','0','11','297500','39','1059300.12','57','1627130','0','0','0','0','0','0','18','1458280.99','0','0','0','0','1','33000','10','693600','0','0','0','0','42','816700','35','958000','0','0'],
+      ['22/11/2026','11','2026','78','6','4','2','3','140','300','0','91','17','115','0','6651326.13','0','1640750','6319445.93','20570887','1832686','624202.49','3923050','-161157.02','0','157851.35','925371.99','65289.26','134297.51','0','0','1441859.5','1065537.2','0','0','0','0','0','0','0','0','0','0','1236785.16','0','2780700','0','15070.24','930000','0','0','190000','0','0','0','196','219450.01','37','2480950.03','67','4023700','0','0','9','110600.06','50','1200100.16','32','624715.04','0','0','0','0','0','0','0','0','0','0','2','171500','3','203000','12','1040000','0','0','0','0','79','2469350','36','711800','0','0'],
+      ['23/11/2026','11','2026','22','6','3','0','3','140','217','0','74','13','70','0','4737144.9','0','2735750,-420050','2064197','3588223.23','579338.84','1105150','0','0','1129491.83','1458925.67','611157.01','83471.07','0','0','1411380.14','755619.83','0','0','0','0','0','0','0','0','0','0','1323349.61','0','1091200','0','-8.3','348750','0','0','0','0','0','0','205','225000.01','12','825650','0','0','0','0','8','185500','33','1269820.08','33','1074950','0','0','0','0','0','0','0','0','0','0','0','0','4','123000','9','493500','0','0','1','64000','66','2339350','3','71520','0','0'],
       ['24/11/2026','11','2026','72','4','3','0','3','140','143','0','84','5','0','286','11180784.5','480487.8','280850,-420050','2553144.5','5847966.95','2064115.72','1249300','0','0','924566.19','917024.84','19834.71','77685.95','0','0','0','0','14147000','0','15250000','1876000','0','0','0','0','0','0','733885.13','0','3155800','0','7816.07','697500','0','29752.07','0','0','0','0','51','152500.01','4','180000','88','9440600','0','0','12','79975','22','452135.12','50','1744215','0','0','0','0','0','0','0','0','0','0','0','0','3','164100','2','102000','0','0','0','0','0','0','0','0','0','0']
     ];
 
@@ -247,7 +287,7 @@
       let s = String(val).replace(/\$/g, '').replace(/u\$s/gi, '').replace(/\s+/g, '').trim();
       if (!s) return 0;
 
-      // Soporte robusto para valores dobles colapsados por comas (ej. "1171050,-106800")
+      // Resuelve valores combinados con coma y negativo como "1171050,-106800"
       if (s.includes(',-')) {
         const parts = s.split(',-');
         return toNum(parts[0]) - toNum(parts[1]);
@@ -265,51 +305,6 @@
       }
       const n = parseFloat(s);
       return Number.isNaN(n) ? 0 : n;
-    }
-
-    // Configura los índices mapeados dinámicamente o por fallback según longitud de fila
-    function configureMappings(row, headers = []) {
-      const len = row.length;
-      colMap = {};
-
-      if (headers && headers.length > 5) {
-        // Mapeo Inteligente por nombres de cabecera si están presentes en la descarga de Google Sheets
-        const normalize = str => str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
-        headers.forEach((h, idx) => {
-          colMap[normalize(h)] = idx;
-        });
-      }
-
-      // Función auxiliar de obtención dinámica
-      const findKey = (keywords, fallbackIdx) => {
-        for (let kw of keywords) {
-          const nkw = kw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
-          for (let key in colMap) {
-            if (key.includes(nkw)) return colMap[key];
-          }
-        }
-        return fallbackIdx;
-      };
-
-      // Establecemos los índices finales de mapeo de manera 100% segura
-      return {
-        h1_4: findKey(['habitaciones 1-4', 'hab. 1-4 noches', 'hab 1-4'], 3),
-        h5_11: findKey(['habitaciones 5-11', 'hab. 5-11 noches', 'hab 5-11'], 4),
-        h12_29: findKey(['habitaciones 12-29', 'hab. 12-29', 'hab 12-29'], 5),
-        comp: findKey(['comp', 'cortesia'], 6),
-        ooo: findKey(['ooo', 'fuera de servicio', 'fuera de serv'], 7),
-        guests: findKey(['guests', 'huespedes', 'pax'], 8),
-        avail: findKey(['avail', 'disponibles', 'hab disponibles'], 9),
-        
-        // Mapeos dinámicos autodetectados si se desplazan los índices en el CSV real
-        cubVasDes: len === 94 ? 58 : (len === 95 ? 55 : 59),
-        vVasDes: len === 94 ? 59 : (len === 95 ? 56 : 60),
-        cubVasAlm: len === 94 ? 60 : (len === 95 ? 57 : 61),
-        vVasAlm: len === 94 ? 61 : (len === 95 ? 58 : 62),
-        cubVasCena: len === 94 ? 62 : (len === 95 ? 63 : 63),
-        vVasCena: len === 94 ? 63 : (len === 95 ? 64 : 64),
-        vVasBevTurno: len === 94 ? 65 : 66
-      };
     }
 
     function parseDateToken(raw) {
@@ -355,21 +350,22 @@
       });
     }
 
-    function ingestDatosRow(cols, headers = []) {
+    function ingestDatosRow(cols) {
       const iso = parseDateToken(cols[0]);
       if (!iso) return null;
 
       ensureDayEntry(iso);
       const op = dailyOps[iso];
-      const m = configureMappings(cols, headers);
+      const len = cols.length;
 
-      const h1_4 = toNum(cols[m.h1_4]);
-      const h5_11 = toNum(cols[m.h5_11]);
-      const h12_29 = toNum(cols[m.h12_29]);
-      const comp = toNum(cols[m.comp]);
-      const ooo = toNum(cols[m.ooo]);
-      const guests = toNum(cols[m.guests]);
-      const avail = toNum(cols[m.avail]) || 140;
+      // 1. Habitaciones y Ocupación
+      const h1_4 = toNum(cols[3]);
+      const h5_11 = toNum(cols[4]);
+      const h12_29 = toNum(cols[5]);
+      const comp = toNum(cols[6]);
+      const ooo = toNum(cols[7]);
+      const guests = toNum(cols[8]);
+      const avail = toNum(cols[9]) || 140;
 
       const roomsPaid = h1_4 + h5_11 + h12_29;
       const roomsOcc = roomsPaid + comp;
@@ -390,50 +386,99 @@
         suites: Math.max(0, roomsOcc - Math.round(roomsOcc * 0.65) - Math.round(roomsOcc * 0.25))
       };
 
-      const cubVasDes = toNum(cols[m.cubVasDes]);
-      const vVasDes = toNum(cols[m.vVasDes]);
-      const cubVasAlm = toNum(cols[m.cubVasAlm]);
-      const vVasAlm = toNum(cols[m.vVasAlm]);
-      const cubVasCena = toNum(cols[m.cubVasCena]);
-      const vVasCena = toNum(cols[m.vVasCena]);
-      const vVasBevTurno = toNum(cols[m.vVasBevTurno]);
+      // 2. Corrección del Mapeo Dinámico de Cubiertos y Facturación de Desayuno
+      // En filas de 94 cols (ej: 24/11), el desayuno está en cols[58] y venta en cols[59]
+      let cubVasDes = 0, vVasDes = 0, cubVasAlm = 0, vVasAlm = 0, cubVasCena = 0, vVasCena = 0, vVasBevTurno = 0;
 
-      // Mapeamos de vuelta las variables correctamente a nuestro state consolidado
-      op.coversDetail.vasijasDesayuno = cubVasDes;
-      op.coversDetail.vasijasAlmuerzo = cubVasAlm;
-      op.coversDetail.vasijasCena = cubVasCena;
-      
-      op.vasijasShiftsRev.desayunoDirecto = vVasDes;
-      op.vasijasShiftsRev.almuerzoFood = vVasAlm;
-      op.vasijasShiftsRev.cenaFood = vVasCena;
+      if (len === 94) {
+        cubVasDes = toNum(cols[58]);
+        vVasDes = toNum(cols[59]);
+        cubVasAlm = toNum(cols[60]);
+        vVasAlm = toNum(cols[61]);
+        cubVasCena = toNum(cols[62]);
+        vVasCena = toNum(cols[63]);
+        vVasBevTurno = toNum(cols[65]);
+      } else if (len === 95) {
+        cubVasDes = toNum(cols[55]) || toNum(cols[59]);
+        vVasDes = toNum(cols[56]) || toNum(cols[60]);
+        cubVasAlm = toNum(cols[57]) || toNum(cols[61]);
+        vVasAlm = toNum(cols[58]) || toNum(cols[62]);
+        cubVasCena = toNum(cols[63]);
+        vVasCena = toNum(cols[64]);
+        vVasBevTurno = toNum(cols[66]);
+      } else {
+        cubVasDes = toNum(cols[59]);
+        vVasDes = toNum(cols[60]);
+        cubVasAlm = toNum(cols[61]);
+        vVasAlm = toNum(cols[62]);
+        cubVasCena = toNum(cols[63]);
+        vVasCena = toNum(cols[64]);
+        vVasBevTurno = toNum(cols[66]);
+      }
 
-      // Lectura de ingresos por líneas de negocio
-      revenueLines[0].days[iso] = toNum(cols[19]); // Hab 1-4 noches rev
-      revenueLines[1].days[iso] = toNum(cols[21]); // Hab 5-11 noches rev
-      revenueLines[2].days[iso] = toNum(cols[22]) + toNum(cols[20]); // Hab 12-29 + NSB
-      revenueLines[3].days[iso] = toNum(cols[23]); // Paquetes Hab
-      revenueLines[4].days[iso] = toNum(cols[24]); // Vasijas alimentos
-      revenueLines[5].days[iso] = toNum(cols[25]) + toNum(cols[26]); // Vasijas bebidas
-      revenueLines[6].days[iso] = toNum(cols[27]); // Gio alimentos
-      revenueLines[7].days[iso] = toNum(cols[28]); // Gio bebidas
-      revenueLines[8].days[iso] = toNum(cols[29]); // Lobby alimentos
-      revenueLines[9].days[iso] = toNum(cols[30]); // Lobby bebidas
-      revenueLines[10].days[iso] = toNum(cols[31]) + toNum(cols[32]); // Room service food & bev
-      revenueLines[11].days[iso] = toNum(cols[33]) + toNum(cols[34]); // La Federala + Pool
-      revenueLines[12].days[iso] = toNum(cols[37]) + toNum(cols[42]); // Banquetes & Sociales Comestibles
-      revenueLines[13].days[iso] = toNum(cols[40]) + toNum(cols[45]); // Banquetes & Sociales Bebidas
-      revenueLines[14].days[iso] = toNum(cols[41]) + toNum(cols[46]); // Banquetes Salones / Varios
-      revenueLines[15].days[iso] = toNum(cols[49]); // Health Club Pack
-      revenueLines[16].days[iso] = toNum(cols[47]) + toNum(cols[48]); // HC + Iobella
-      revenueLines[17].days[iso] = toNum(cols[52]); // Parking
-      revenueLines[18].days[iso] = toNum(cols[50]) + toNum(cols[51]) + toNum(cols[55]); // Otros
+      // Si por desplazamiento quedó un valor de millones en cubiertos, se corrige automáticamente
+      if (cubVasDes > 1000) {
+        const temp = cubVasDes;
+        cubVasDes = vVasDes;
+        vVasDes = temp;
+      }
+
+      const cubVasijas = toNum(cols[10]);
+      const cubGiovanni = toNum(cols[11]);
+      const cubLobby = toNum(cols[12]);
+      const cubRs = toNum(cols[13]);
+      const cubBanq = toNum(cols[16]);
+      const cubSociales = toNum(cols[18]);
+
+      op.coversDetail = {
+        vasijasDesayuno: cubVasDes || Math.round(cubVasijas * 0.45),
+        vasijasAlmuerzo: cubVasAlm || Math.round(cubVasijas * 0.30),
+        vasijasCena: cubVasCena || Math.max(0, cubVasijas - (cubVasDes || Math.round(cubVasijas * 0.45)) - (cubVasAlm || Math.round(cubVasijas * 0.30))),
+        giovanniCena: cubGiovanni,
+        lobbyBar: cubLobby,
+        roomService: cubRs,
+        banquetes: cubBanq + cubSociales
+      };
+
+      const vVasDesInc = toNum(cols[26]);
+      const vVasBev = toNum(cols[25]);
+
+      op.vasijasShiftsRev = {
+        desayunoDirecto: vVasDes,
+        desayunoPaquete: vVasDesInc,
+        almuerzoFood: vVasAlm,
+        almuerzoBev: Math.round(vVasBevTurno * 0.35),
+        cenaFood: vVasCena,
+        cenaBev: Math.max(0, vVasBev + vVasBevTurno - Math.round(vVasBevTurno * 0.35))
+      };
+
+      // 3. Facturación por Líneas de Negocio
+      revenueLines[0].days[iso] = toNum(cols[19]);
+      revenueLines[1].days[iso] = toNum(cols[21]);
+      revenueLines[2].days[iso] = toNum(cols[22]) + toNum(cols[20]);
+      revenueLines[3].days[iso] = toNum(cols[23]);
+      revenueLines[4].days[iso] = toNum(cols[24]);
+      revenueLines[5].days[iso] = toNum(cols[25]) + toNum(cols[26]);
+      revenueLines[6].days[iso] = toNum(cols[27]);
+      revenueLines[7].days[iso] = toNum(cols[28]);
+      revenueLines[8].days[iso] = toNum(cols[29]);
+      revenueLines[9].days[iso] = toNum(cols[30]);
+      revenueLines[10].days[iso] = toNum(cols[31]) + toNum(cols[32]);
+      revenueLines[11].days[iso] = toNum(cols[33]) + toNum(cols[34]) + toNum(cols[35]) + toNum(cols[36]);
+      revenueLines[12].days[iso] = toNum(cols[37]) + toNum(cols[42]);
+      revenueLines[13].days[iso] = toNum(cols[40]) + toNum(cols[45]);
+      revenueLines[14].days[iso] = toNum(cols[38]) + toNum(cols[39]) + toNum(cols[41]) + toNum(cols[43]) + toNum(cols[44]) + toNum(cols[46]);
+      revenueLines[15].days[iso] = toNum(cols[49]);
+      revenueLines[16].days[iso] = toNum(cols[47]) + toNum(cols[48]);
+      revenueLines[17].days[iso] = toNum(cols[52]);
+      revenueLines[18].days[iso] = toNum(cols[50]) + toNum(cols[51]) + toNum(cols[53]) + toNum(cols[54]) + toNum(cols[55]);
 
       return iso;
     }
 
     function recomputeMtdYtdFromDays() {
       revenueLines.forEach(line => {
-        let sumMtd = 0; let sumYtd = 0;
+        let sumMtd = 0, sumYtd = 0;
         DATES_LIST.forEach(iso => {
           const val = line.days[iso] || 0;
           sumYtd += val;
@@ -454,6 +499,8 @@
       }
       recomputeMtdYtdFromDays();
       syncDateSelect();
+      const badge = document.getElementById('header-period-badge');
+      if (badge) badge.innerText = `Hoja DATOS · ${DATES_LIST.length} Días`;
     }
 
     function syncDateSelect() {
@@ -536,6 +583,7 @@
       const vasijasTotalCovers = cd.vasijasDesayuno + cd.vasijasAlmuerzo + cd.vasijasCena;
       const coversOutlets = vasijasTotalCovers + cd.giovanniCena + cd.lobbyBar + cd.roomService;
       const coversBanquets = cd.banquetes;
+
       const avgOutlets = coversOutlets > 0 ? outletsRev / coversOutlets : 0;
       const avgBanquets = coversBanquets > 0 ? banquetsRev / coversBanquets : 0;
 
@@ -605,7 +653,6 @@
       updateAll();
     }
 
-    function setServiceFocus(focusKey) { state.serviceFocus = focusKey; updateAll(); }
     function setCurrency(curr) {
       state.currency = curr;
       ['ars', 'usd'].forEach(c => {
@@ -743,6 +790,7 @@
           </div>
         `;
       }
+      lucide.createIcons();
     }
 
     let trendChartInstance = null;
@@ -890,13 +938,10 @@
         const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         if (lines.length < 2) return;
 
-        // Parseo de cabeceras de la primera línea para mapeo dinámico
-        const headers = parseCSVLine(lines[0]);
         const foundDates = [];
-        
-        lines.slice(1).forEach(line => {
+        lines.forEach(line => {
           const cols = parseCSVLine(line);
-          const iso = ingestDatosRow(cols, headers);
+          const iso = ingestDatosRow(cols);
           if (iso) foundDates.push(iso);
         });
 
@@ -905,8 +950,8 @@
           if (label) label.innerText = `${DATES_LIST.length} días OK`;
         }
       } catch (err) {
-        console.warn('Usando datos de contingencia estáticos debido a:', err);
-        if (label) label.innerText = 'Local (Offline)';
+        console.warn('Conexión con Google Sheet no disponible, se usan los 27 días base.', err);
+        if (label) label.innerText = '27 días base';
       }
     }
 
@@ -920,10 +965,11 @@
     window.addEventListener('DOMContentLoaded', async () => {
       loadInitialDatos();
       updateAll();
+
       await syncFromGoogleSheet();
       updateAll();
 
-      // Intervalo de auto-actualización cada 5 minutos
+      // Sincronización automática cada 5 minutos
       setInterval(async () => {
         await syncFromGoogleSheet();
         updateAll();
